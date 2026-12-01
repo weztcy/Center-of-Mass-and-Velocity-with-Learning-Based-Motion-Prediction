@@ -328,7 +328,8 @@ def jalankan_machine_learning():
     print("Membuat 3.000 skenario dataset sintetis...")
 
     dataset = buat_dataset_sintetis(jumlah_sampel=3000)
-    nama_file = "dataset_center_of_mass_ml.csv"
+    nama_file = "dataset/original/dataset_center_of_mass_ml.csv"
+    os.makedirs(os.path.dirname(nama_file), exist_ok=True)
     dataset.to_csv(nama_file, index=False)
     print(f"Dataset berhasil dibuat: {nama_file}")
     print("Jumlah baris dataset:", len(dataset))

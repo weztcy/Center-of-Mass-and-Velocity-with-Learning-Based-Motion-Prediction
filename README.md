@@ -22,17 +22,17 @@
 In real-world physical tracking systems such as robotics, drone navigation, and particle telemetry, measured center-of-mass positions and displacement vectors are affected by sensor noise and measurement uncertainty. Rather than relying solely on ideal noise-free analytical formulas, this project investigates how a data-driven linear estimator learns the underlying constant-velocity kinematic law from perturbed observations and recovers accurate future coordinates.
 
 - Compute exact 3D Center of Mass ($\vec{R}_{cm}$), Center of Mass Velocity ($\vec{V}_{cm}$), and Total Momentum ($\vec{P}_{total}$) for arbitrary multi-object systems with positive masses.
-- Generate a reproducible 3,000-sample synthetic kinematic dataset (`dataset_center_of_mass_ml.csv`) incorporating zero-mean Gaussian measurement noise ($\sigma = 0.05\text{ m}$) on input observations.
+- Generate a reproducible 3,000-sample synthetic kinematic dataset (`dataset/original/dataset_center_of_mass_ml.csv`) incorporating zero-mean Gaussian measurement noise ($\sigma = 0.05\text{ m}$) on input observations.
 - Train and evaluate a multi-target Scikit-Learn `LinearRegression` estimator to predict future 3D Center of Mass coordinates $(X_{cm}, Y_{cm}, Z_{cm})$ against analytical physics ground truth.
 - Provide interactive 2D and 3D visual diagnostics, residual distribution analysis, learned weight-matrix inspection, and 300 DPI figure exports through CLI and Streamlit interfaces.
 
 ## Data & Input Sources
 
-No external dataset download is required. The project uses a self-contained synthetic physics simulator (`buat_dataset_sintetis` in [program.py](program.py)) that generates 3,000 independent multi-particle motion scenarios and persists them to [dataset_center_of_mass_ml.csv](dataset_center_of_mass_ml.csv). Each record simulates 2 to 6 objects with randomized masses ($0.5\text{–}10.0\text{ kg}$), initial 3D positions ($-20.0\text{ to }20.0\text{ m}$), 3D velocities ($-5.0\text{ to }5.0\text{ m/s}$), and prediction time horizons ($0.1\text{–}5.0\text{ s}$).
+No external dataset download is required. The project uses a self-contained synthetic physics simulator (`buat_dataset_sintetis` in [program.py](program.py)) that generates 3,000 independent multi-particle motion scenarios and persists them to [dataset/original/dataset_center_of_mass_ml.csv](dataset/original/dataset_center_of_mass_ml.csv). Each record simulates 2 to 6 objects with randomized masses ($0.5\text{–}10.0\text{ kg}$), initial 3D positions ($-20.0\text{ to }20.0\text{ m}$), 3D velocities ($-5.0\text{ to }5.0\text{ m/s}$), and prediction time horizons ($0.1\text{–}5.0\text{ s}$).
 
 | Attribute | Description |
 | :--- | :--- |
-| **Dataset / Input Source** | Synthetic Multi-Particle Kinematics Simulation (`dataset_center_of_mass_ml.csv`) |
+| **Dataset / Input Source** | Synthetic Multi-Particle Kinematics Simulation (`dataset/original/dataset_center_of_mass_ml.csv`) |
 | **Source** | Generated locally via `buat_dataset_sintetis()` in [program.py](program.py) and [program.ipynb](program.ipynb) |
 | **Format** | CSV (`3,000` data rows + header, `14` columns) |
 | **Samples / Records** | `3,000` simulated scenarios (`2,400` training / `600` test) |
@@ -98,7 +98,7 @@ This project trains a single primary model from scratch using Scikit-Learn's `Li
 ## ML Workflow
 
 1. **Physics Computation & Scenario Setup**: Compute exact 3D center of mass and center-of-mass velocity for multi-object particle systems via `hitung_pusat_massa` and `hitung_kecepatan_pusat_massa` in [program.py](program.py).
-2. **Synthetic Dataset Generation**: Simulate 3,000 randomized multi-particle motion scenarios with Gaussian input noise (`noise_std=0.05`, `random_state=42`) and export to [dataset_center_of_mass_ml.csv](dataset_center_of_mass_ml.csv).
+2. **Synthetic Dataset Generation**: Simulate 3,000 randomized multi-particle motion scenarios with Gaussian input noise (`noise_std=0.05`, `random_state=42`) and export to [dataset/original/dataset_center_of_mass_ml.csv](dataset/original/dataset_center_of_mass_ml.csv).
 3. **Train-Test Partitioning**: Split the 6-feature matrix and 3-target matrix into 80% training (`2,400` rows) and 20% testing (`600` rows) using `train_test_split` in [program.py](program.py), [program.ipynb](program.ipynb), and [streamlit/app.py](streamlit/app.py).
 4. **Model Fitting**: Fit `LinearRegression()` on the training split to learn the $3 \times 6$ coefficient matrix $\mathbf{W}$ and intercept vector $\vec{b}$.
 5. **Empirical Evaluation**: Compute overall and per-axis (X, Y, Z) MAE, RMSE, and $R^2$ on the held-out 600 test scenarios, alongside residual error distributions.
@@ -112,7 +112,7 @@ The end-to-end architecture connects the multi-particle physics simulator, noisy
 flowchart LR
     A["Multi-Particle Physics Simulator<br/>(N=2..6 Objects, Masses, Pos, Vel, Time)"] --> B["Analytical Ground Truth<br/>(CM_0, V_CM, Displacement, CM_future)"]
     B --> C["Gaussian Noise Injection<br/>(std = 0.05 m on 6 Input Features)"]
-    C --> D["Synthetic Dataset CSV<br/>(dataset_center_of_mass_ml.csv, 3,000 rows)"]
+    C --> D["Synthetic Dataset CSV<br/>(dataset/original/dataset_center_of_mass_ml.csv, 3,000 rows)"]
     D --> E["Train-Test Split<br/>(80% Train: 2,400 / 20% Test: 600, seed=42)"]
     E --> F["Scikit-Learn LinearRegression<br/>(Multi-Target OLS Fit: W and b)"]
     F --> G["Test Set Evaluation<br/>(MAE, RMSE, R2, Residual Histograms)"]
@@ -127,7 +127,7 @@ Model training is executed from scratch using Scikit-Learn's closed-form Ordinar
 
 | Parameter / Setting | Verified Value | Source File |
 | :--- | :--- | :--- |
-| **Dataset Samples** | `3,000` scenarios (`2,400` train / `600` test) | [program.py](program.py), [dataset_center_of_mass_ml.csv](dataset_center_of_mass_ml.csv) |
+| **Dataset Samples** | `3,000` scenarios (`2,400` train / `600` test) | [program.py](program.py), [dataset/original/dataset_center_of_mass_ml.csv](dataset/original/dataset_center_of_mass_ml.csv) |
 | **Test Split Ratio** | `0.2` (20% holdout) | [program.py](program.py), [streamlit/app.py](streamlit/app.py) |
 | **Random Seed** | `42` (dataset RNG & split) | [program.py](program.py), [program.ipynb](program.ipynb) |
 | **Input Noise Std Dev** | `0.05` m (Gaussian $\mathcal{N}(0, 0.05^2)$) | [program.py](program.py) |
@@ -149,7 +149,7 @@ y_prediksi = model.predict(X_test)
 
 ## Model Evaluation & Results
 
-Evaluated on the held-out 600-sample test set (`dataset_center_of_mass_ml.csv`, `test_size=0.2`, `random_state=42`), the `LinearRegression` model achieves near-unity variance explanation and sub-decimeter prediction error consistent with the $\sigma = 0.05\text{ m}$ Gaussian noise injected independently on both initial center-of-mass and displacement inputs (theoretical combined axis noise standard deviation $\sqrt{0.05^2 + 0.05^2} \approx 0.0707\text{ m}$).
+Evaluated on the held-out 600-sample test set (`dataset/original/dataset_center_of_mass_ml.csv`, `test_size=0.2`, `random_state=42`), the `LinearRegression` model achieves near-unity variance explanation and sub-decimeter prediction error consistent with the $\sigma = 0.05\text{ m}$ Gaussian noise injected independently on both initial center-of-mass and displacement inputs (theoretical combined axis noise standard deviation $\sqrt{0.05^2 + 0.05^2} \approx 0.0707\text{ m}$).
 
 | Evaluation Scope | MAE (m) | RMSE (m) | $R^2$ Score | Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -179,7 +179,7 @@ A 2D quiver diagram plots each particle's individual velocity vector alongside t
 
 ### 4. ML Training Configuration & Evaluation Metrics Summary
 ![ML Training Configuration and Evaluation Metrics](screenshots/image4.webp)
-Page 2 of the Streamlit studio reports holdout test performance (`2,400` training / `600` testing samples) for `dataset_center_of_mass_ml.csv`, highlighting an overall $R^2$ of `0.999927`, MAE of `0.058072 m`, RMSE of `0.072610 m`, and the per-axis metric breakdown table.
+Page 2 of the Streamlit studio reports holdout test performance (`2,400` training / `600` testing samples) for `dataset/original/dataset_center_of_mass_ml.csv`, highlighting an overall $R^2$ of `0.999927`, MAE of `0.058072 m`, RMSE of `0.072610 m`, and the per-axis metric breakdown table.
 
 ### 5. Actual vs. Predicted Regression Plots (X, Y, Z Axes)
 ![Actual vs Predicted Regression Plots](screenshots/image5.webp)
@@ -289,7 +289,7 @@ The project supports interactive CLI execution, batch 300 DPI figure export, int
 
 Because the dataset is generated deterministically in Python and the `LinearRegression` estimator uses a closed-form Ordinary Least Squares solution, all metrics and plots are directly reproducible across CPU environments.
 
-1. Keep the repository's [dataset_center_of_mass_ml.csv](dataset_center_of_mass_ml.csv) in the project root, or regenerate it identically using `buat_dataset_sintetis(jumlah_sampel=3000, noise_std=0.05, random_state=42)`.
+1. Keep the repository's [dataset/original/dataset_center_of_mass_ml.csv](dataset/original/dataset_center_of_mass_ml.csv) in place, or regenerate it identically using `buat_dataset_sintetis(jumlah_sampel=3000, noise_std=0.05, random_state=42)`.
 2. Preserve `test_size=0.2` and `random_state=42` in `train_test_split` when training `LinearRegression()`.
 3. Execute the batch verification script ([extract_visualizations.py](extract_visualizations.py)) to reproduce the exact test metrics (`MAE = 0.058072 m`, `RMSE = 0.072610 m`, `R^2 = 0.999927`) and all 8 300 DPI PNG figures:
 

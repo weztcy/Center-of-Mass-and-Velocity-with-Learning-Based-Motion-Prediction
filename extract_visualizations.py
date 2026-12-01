@@ -405,7 +405,7 @@ def main():
 
     print("\n[3/4] Melakukan Training & Evaluasi Model Machine Learning...")
     # Load dataset jika sudah ada, atau generate
-    dataset_file = "dataset_center_of_mass_ml.csv"
+    dataset_file = "dataset/original/dataset_center_of_mass_ml.csv"
     if os.path.exists(dataset_file):
         print(f"Memuat dataset yang sudah ada: {dataset_file}")
         dataset = pd.read_csv(dataset_file)
@@ -413,6 +413,7 @@ def main():
         print("Membuat dataset sintetis baru...")
         from program import buat_dataset_sintetis
         dataset = buat_dataset_sintetis(jumlah_sampel=3000)
+        os.makedirs(os.path.dirname(dataset_file), exist_ok=True)
         dataset.to_csv(dataset_file, index=False)
 
     FEATURE_COLUMNS = [

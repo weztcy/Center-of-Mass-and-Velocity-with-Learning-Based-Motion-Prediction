@@ -87,7 +87,7 @@ def find_project_file(filename):
             return candidate
     return os.path.join(PARENT_DIR, filename)
 
-DATASET_FILE = find_project_file("dataset_center_of_mass_ml.csv")
+DATASET_FILE = find_project_file(os.path.join("dataset", "original", "dataset_center_of_mass_ml.csv"))
 
 def get_asset_path(filename):
     """Mencari lokasi file visualisasi di folder figures maupun visualizations."""
@@ -650,7 +650,7 @@ elif menu_selected.startswith("2."):
                 noise_lvl = st.slider("Tingkat Noise Pengukuran (Std Dev):", 0.0, 0.3, 0.05, step=0.01)
             use_existing_csv = False
         else:
-            st.info("Menggunakan dataset bawaan proyek (`dataset_center_of_mass_ml.csv`).")
+            st.info("Menggunakan dataset bawaan proyek (`dataset/original/dataset_center_of_mass_ml.csv`).")
             n_samples = 3000
             noise_lvl = 0.05
             use_existing_csv = True

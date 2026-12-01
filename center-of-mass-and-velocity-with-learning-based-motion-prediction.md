@@ -56,7 +56,7 @@
   "mlProblemContext": "Tracking multi-particle center-of-mass motion in real sensor environments is degraded by measurement uncertainty on initial positions and displacements. This project investigates how supervised regression recovers exact constant-velocity 3D kinematics directly from noise-perturbed observations without hardcoded rules.",
   "mlDatasetOverview": {
     "profileBadge": "3K Synthetic 3D Scenarios",
-    "source": "Self-generated via buat_dataset_sintetis() in program.py (dataset_center_of_mass_ml.csv)",
+    "source": "Self-generated via buat_dataset_sintetis() in program.py (dataset/original/dataset_center_of_mass_ml.csv)",
     "modality": "Numerical Tabular Kinematics",
     "scale": "3,000 Multi-Particle Scenarios (14 Columns)",
     "inputShape": "N x 6 Continuous Features",
@@ -342,7 +342,7 @@
   },
   "mlModelArtifacts": [
     {
-      "name": "dataset_center_of_mass_ml.csv",
+      "name": "dataset/original/dataset_center_of_mass_ml.csv",
       "format": "CSV"
     },
     {
